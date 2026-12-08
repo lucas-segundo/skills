@@ -2,7 +2,7 @@
 
 The plan is a header, then one section per step **in the order the work is done**. Each step carries its own change, risks and proof, so an agent can execute one step before starting the next. Errors between steps are expected; the final check verifies everything at the end. Only what spans several steps goes after them.
 
-```md
+````md
 # Plan: <title>
 
 Source: <ticket or link, or "task description">
@@ -19,7 +19,7 @@ Depends on: <earlier steps, or "none">
 
 Change:
 <what this step does, in a sentence or two; no line-by-line detail>
-<optional sketch: signatures and shape of the code, bodies elided with `...`>
+<optional sketch in a fenced block tagged with its language (```ts, ```python...): signatures and shape of the code, bodies elided with `...`>
 
 Risks:
 - <what could break> → <how this step reduces it>
@@ -34,11 +34,11 @@ Proof:
 Risks: <risks that span several steps, or "None">
 Rejected approaches: <approach → why not>
 Final check: `<typecheck, lint and test commands covering every changed file and proof test, run once after the last step>`
-```
+````
 
 ## Example
 
-```md
+````md
 # Plan: claims status self-service
 
 Source: CLM-412
@@ -57,10 +57,12 @@ Depends on: none
 Change:
 GET /claims/{id}/status behind the existing auth decorator, cached 30 s.
 
-    @router.get("/claims/{claim_id}/status")
-    @requires_auth
-    @cache(ttl=30)
-    def claim_status(claim_id: str) -> StatusOut: ...
+```python
+@router.get("/claims/{claim_id}/status")
+@requires_auth
+@cache(ttl=30)
+def claim_status(claim_id: str) -> StatusOut: ...
+```
 
 Risks:
 - claims-core rate-limits at 50 rps → 30 s cache per claim.
@@ -75,11 +77,13 @@ Depends on: Step 1
 Change:
 Panel fetches the step 1 endpoint and renders state, date and next action.
 
-    function StatusPanel({ claimId }: Props) {
-      const { data, error, retry } = useClaimStatus(claimId);
-      if (error) return <RetryNotice onRetry={retry} />;
-      ...
-    }
+```tsx
+function StatusPanel({ claimId }: Props) {
+  const { data, error, retry } = useClaimStatus(claimId);
+  if (error) return <RetryNotice onRetry={retry} />;
+  ...
+}
+```
 
 Risks:
 - Slow endpoint leaves an empty panel → skeleton while loading, retry on error.
@@ -104,4 +108,4 @@ Proof:
 Risks: None.
 Rejected approaches: polling claims-core from the browser → exposes the internal API and multiplies its load.
 Final check: `pytest claims-api/tests/test_status.py && npx vitest run portal/src/claims portal/src/nav && npm run lint && npm run typecheck`
-```
+````
